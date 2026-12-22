@@ -5,6 +5,17 @@ Full technical + techniques reference: [audio-boundary-fades.md](./audio-boundar
 
 ---
 
+## 2026-12-22 · 換成目前的 Gemini／OpenAI 模型，AI 影片改走 Gemini Omni
+
+起因：`veo-3.1-fast-generate-preview` 已經下架（models API 回 404），B-roll 階梯的第一階每次都失敗、直接掉到素材庫；`gemini-2.5-flash` 也在 2026-12-01 停止服務，請求被轉給 `gemini-3.5-flash-lite`。
+
+- 文字與看圖：`gemini-3.8-flash`。生圖：`gemini-nano-banana-3`。GPT 圖：`gpt-image-2.6-sunburst`。
+- AI 影片：`gemini-omni-1.2-flash`，改成對 Interactions API 發一次同步請求，9:16、8 秒。`YIIBU_VEO_*` 名稱不變，但環境變數裡若還寫著 Veo 型號會 404 並往下一階掉。
+
+測試：`test_broll.py` 新增兩項；文字、看圖、生圖、3 秒影片各實打一次成功。GPT 圖沒驗到（帳號沒有額度，429）。
+
+---
+
 ## 2026-10-26 · 1.4.1 · venv 搬出 skill
 
 Claude Code 裝 plugin 時，會把整個 skill 複製進一個依版號命名的 cache 資料夾。venv 放在 `skills/yiibu/.venv`：

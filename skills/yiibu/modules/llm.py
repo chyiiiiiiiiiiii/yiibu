@@ -60,7 +60,7 @@ def resolve_gemini_key() -> str:
     return key
 
 
-def gemini_generate(prompt: str, model: str = "gemini-2.5-flash", timeout: int = 120) -> Optional[str]:
+def gemini_generate(prompt: str, model: str = "gemini-3.8-flash", timeout: int = 120) -> Optional[str]:
     """Generate text from Gemini via the .venv SDK. Returns text or None on failure."""
     key = resolve_gemini_key()
     if not key:

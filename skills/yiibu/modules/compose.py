@@ -1254,7 +1254,7 @@ def compose_video(
     ]
 
     # Cap each B-roll segment's planned duration to the actual asset duration.
-    # Veo 3 videos are always ~8s but plans may assign longer durations (e.g. 9.9s),
+    # Generated videos are ~8s but plans may assign longer durations (e.g. 9.9s),
     # causing the last frame to freeze. This auto-fixes it via ffprobe.
     for seg in active_broll:
         if seg.get("asset_type") == "video":

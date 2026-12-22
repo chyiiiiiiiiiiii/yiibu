@@ -176,7 +176,7 @@ BROLL_MIN_SEGMENT_DURATION = 2.0     # minimum duration for a single B-roll segm
 
 # --- AI-generated B-roll review ---
 BROLL_REVIEW_MAX_RETRIES = 2         # max regeneration attempts before skipping
-BROLL_REVIEW_MODEL = "gemini-2.5-flash"  # model for vision review
+BROLL_REVIEW_MODEL = "gemini-3.8-flash"  # model for vision review
 
 # --- BGM ---
 BGM_LIBRARY_DIR = os.path.join(SKILL_DIR, "bgm-library")
@@ -242,20 +242,21 @@ ENCODING_PREFER_HARDWARE = True         # prefer h264_videotoolbox on macOS
 # --- Transitions ---
 BROLL_TRANSITION_TYPES = ["fade", "zoom_in", "slide_left", "slide_up"]
 # Generation models for the B-roll fallback chain. Defaults verified against
-# the live models API 2026-08-16; override without editing code when Google
+# the live models API 2026-12-22; override without editing code when Google
 # ships newer ones. The chain fails safe: a bad model name falls through to the
 # next fallback instead of erroring.
-BROLL_VEO_MODEL = os.environ.get("YIIBU_VEO_MODEL", "veo-3.1-fast-generate-preview")
-# Veo is the FIRST rung of the B-roll ladder and it is PAID — it needs the user's
-# own Gemini API key, and there is no free tier for any Veo model. That order is
+BROLL_VEO_MODEL = os.environ.get("YIIBU_VEO_MODEL", "gemini-omni-1.2-flash")
+# AI video is the FIRST rung of the B-roll ladder and it is PAID — it needs the
+# user's own Gemini API key, and there is no free tier for it. That order is
 # deliberate: generated video is content-matched to the segment, where stock is
 # only thematically close. Set YIIBU_VEO_ENABLED=0 to keep the rest of the ladder
 # and skip the paid rung; with no key resolvable it skips itself anyway.
+# Google shut Veo down in 2026. The VEO names stay so existing settings work.
 BROLL_VEO_ENABLED = os.environ.get("YIIBU_VEO_ENABLED", "1") not in ("0", "false", "no")
-BROLL_GEMINI_IMAGE_MODEL = os.environ.get("YIIBU_GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image")
+BROLL_GEMINI_IMAGE_MODEL = os.environ.get("YIIBU_GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
 # Second image fallback via the OpenAI images API (needs an OpenAI key —
 # YIIBU_OPENAI_KEY / ~/.zshrc / env). Skips cleanly with no key.
-BROLL_OPENAI_IMAGE_MODEL = os.environ.get("YIIBU_OPENAI_IMAGE_MODEL", "gpt-image-2")
+BROLL_OPENAI_IMAGE_MODEL = os.environ.get("YIIBU_OPENAI_IMAGE_MODEL", "gpt-image-2.6-sunburst")
 
 BROLL_TRANSITION_DURATION = 0.4         # seconds for entry/exit transitions
 BROLL_KENBURNS_DIRECTIONS = ["zoom_in_center", "zoom_out_center", "pan_left", "pan_right"]

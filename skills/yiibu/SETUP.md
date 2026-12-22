@@ -76,7 +76,7 @@ echo "YOUR_PIXABAY_KEY" > .env.pixabay    # stock B-roll fallback — free, pixa
 Environment variables `PEXELS_API_KEY` / `PIXABAY_API_KEY` override the files.
 Both are gitignored (`.env.*`) — never commit a key.
 
-**Gemini** (Veo B-roll generation, image fallback, LLM caption segmentation,
+**Gemini** (AI-video B-roll generation, image fallback, LLM caption segmentation,
 bilingual line, emphasis captions). Resolution order, from
 `modules/llm.py resolve_gemini_key()`:
 
@@ -162,10 +162,10 @@ B-roll, per item type — each rung needs one thing and falls through cleanly:
 
 ```
 screenshot/product:  URL resolve (gemini CLI) → Playwright screenshot
-                     → Veo video  ← PAID, needs your own Gemini key
+                     → AI video (Gemini Omni)  ← PAID, needs your own Gemini key
                      → stock video/photo → Gemini image → OpenAI image
                      → skip (stay on selfie)
-stock:               Veo video  ← PAID, first on purpose
+stock:               AI video (Gemini Omni)  ← PAID, first on purpose
                      → Pexels video → Pixabay video
                      → Pexels photo → Pixabay photo
                      → Gemini image → OpenAI image → skip
@@ -174,7 +174,7 @@ tweet URL:           vxtwitter media (video → image) → then the tail above
 
 **The paid rung is first, and that is deliberate**: generated video is matched to
 what the segment is actually about, where stock is at best thematically close.
-Everything below Veo is free. With no Gemini key resolvable it skips itself, says
+Everything below it is free. With no Gemini key resolvable it skips itself, says
 so once per run, and the ladder continues at the free rungs — a run with no paid
 key is a normal run, not a degraded one. `YIIBU_VEO_ENABLED=0` skips the paid
 rung while keeping the rest.
@@ -228,10 +228,10 @@ overrides); deliverables always land at the project root (see SKILL.md).
 | `WHISPER_LANGUAGE` | `zh` | |
 | `OUTPUT_WIDTH×HEIGHT` | `1080×1920` | 9:16 |
 | `OUTPUT_FPS` | `30` | |
-| `BROLL_REVIEW_MODEL` | `gemini-2.5-flash` | vision review of generated assets |
-| `BROLL_VEO_MODEL` | `veo-3.1-fast-generate-preview` | `YIIBU_VEO_MODEL` overrides |
-| `BROLL_GEMINI_IMAGE_MODEL` | `gemini-3.1-flash-image` | `YIIBU_GEMINI_IMAGE_MODEL` |
-| `BROLL_OPENAI_IMAGE_MODEL` | `gpt-image-2` | `YIIBU_OPENAI_IMAGE_MODEL` |
+| `BROLL_REVIEW_MODEL` | `gemini-3.8-flash` | vision review of generated assets |
+| `BROLL_VEO_MODEL` | `gemini-omni-1.2-flash` | `YIIBU_VEO_MODEL` overrides |
+| `BROLL_GEMINI_IMAGE_MODEL` | `gemini-nano-banana-3` | `YIIBU_GEMINI_IMAGE_MODEL` |
+| `BROLL_OPENAI_IMAGE_MODEL` | `gpt-image-2.6-sunburst` | `YIIBU_OPENAI_IMAGE_MODEL` |
 | `BGM_VOLUME` | `0.3` | bed gain before ducking |
 | `FONT_NAME` | `演示斜黑体` | bundled; `YIIBU_FONT_NAME` overrides |
 | `FONT_FILE` | unset | an explicit font path; `YIIBU_FONT_FILE` overrides |

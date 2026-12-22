@@ -873,20 +873,19 @@ python3 postprod.py INPUT_VIDEO [options]
    - **Acquisition ladder — the PAID rung is FIRST, and that is deliberate.**
      Generated video is matched to what the segment is actually about; stock is
      at best thematically close, so quality wins over cost here. Everything
-     below Veo is free.
+     below it is free.
 
      | # | rung | cost |
      |---|---|---|
      | 0 | tweet media (`x.com` / `twitter.com` status links) via vxtwitter — video preferred, image fallback | free |
      | 0 | URL screenshot via Playwright — screenshot/product types only, after URL resolution | free |
-     | 1 | **Veo video** (`BROLL_VEO_MODEL`) | **PAID — your own Gemini key** |
+     | 1 | **AI video, Gemini Omni** (`BROLL_VEO_MODEL`) | **PAID — your own Gemini key** |
      | 2 | Pexels video → Pixabay video | free |
      | 3 | Pexels photo → Pixabay photo | free |
      | 4 | Gemini image (`BROLL_GEMINI_IMAGE_MODEL`) → GPT image (`BROLL_OPENAI_IMAGE_MODEL`) | key-dependent |
      | 5 | skip — the segment stays on the selfie footage | — |
 
-     **Veo needs the user's own API key and there is no free tier for any Veo
-     model.** With no key resolvable it skips itself, says so once per run, and
+     **It needs the user's own API key and there is no free tier for it.** With no key resolvable it skips itself, says so once per run, and
      the ladder continues at rung 2 — a run with no paid key is a normal way to
      use this skill, not a degraded one. `YIIBU_VEO_ENABLED=0` skips the paid
      rung while keeping everything else.
@@ -896,9 +895,9 @@ python3 postprod.py INPUT_VIDEO [options]
      subprocess. It has to be: a child interpreter never sees `~/.zshrc`, so a
      headless or launchd run would otherwise authenticate as nobody on every
      segment while the key looks correctly configured.
-   - **No Chinese text in generated assets** — Veo and Gemini image prompts explicitly request "no text, no Chinese characters, visual imagery only" to prevent garbled text
+   - **No Chinese text in generated assets** — AI video and Gemini image prompts explicitly request "no text, no Chinese characters, visual imagery only" to prevent garbled text
    - Screenshot uses `domcontentloaded` + 3s JS render wait (30s timeout)
-   - **Veo video generation** — model set by `BROLL_VEO_MODEL` in config.py (`YIIBU_VEO_MODEL` env override) via `google-genai` SDK (`.venv` subprocess); no `duration_seconds` param (causes API 400); download URI requires API key auth
+   - **AI video generation** — model set by `BROLL_VEO_MODEL` in config.py (`YIIBU_VEO_MODEL` env override; the names predate Google shutting Veo down). One synchronous POST to the Interactions API, 9:16, 8 s; the video comes back as base64 in the response
    - **Image generation, two rungs** — primary `BROLL_GEMINI_IMAGE_MODEL` (Gemini, `YIIBU_GEMINI_IMAGE_MODEL` env override) via `google-genai` SDK (`.venv` subprocess); second rung `BROLL_OPENAI_IMAGE_MODEL` (OpenAI images API, `YIIBU_OPENAI_IMAGE_MODEL`); both fail safe
    - **SDK execution** — `google-genai` only available in the yiibu venv (`~/.yiibu/venv`, see `config.venv_python()`); all SDK calls run as that venv's `bin/python3` subprocess (not system python3)
    - **URL correction** — Checks `term_corrections.json` before screenshot; auto-fixes known wrong URLs (e.g., wrong GitHub repo)

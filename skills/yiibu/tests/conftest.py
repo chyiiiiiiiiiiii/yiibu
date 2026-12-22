@@ -19,9 +19,10 @@ So this guard blocks the two CHANNELS rather than enumerating the rungs. A new
 rung added tomorrow has to reach the network through one of them, and it will be
 blocked without anyone remembering to update a list:
 
-  1. `requests` in-process — Pexels/Pixabay search and every asset download.
-  2. The `.venv` subprocess launcher — how the google-genai SDK calls (Veo,
-     Gemini image) get made. Patching `requests` in the parent does nothing
+  1. `requests` in-process — Pexels/Pixabay search, every asset download and
+     the AI-video call.
+  2. The `.venv` subprocess launcher — how the google-genai SDK calls
+     (Gemini image) get made. Patching `requests` in the parent does nothing
      about these, because the network call happens in a child interpreter.
 
 Local subprocesses are deliberately left alone: ffmpeg, ffprobe and the rest of
@@ -82,7 +83,7 @@ def _no_network(request, monkeypatch):
                             blocked("requests.Session.request"), raising=False)
 
     # ── channel 2: the .venv launcher behind every google-genai SDK call ──
-    # generate_video_veo and generate_image shell out to the skill's .venv
+    # generate_image shells out to the skill's .venv
     # because google-genai is only installed there. Blocking the launcher stops
     # the child interpreter from ever starting, which is the only place the
     # parent process can still intervene.
@@ -94,6 +95,6 @@ def _no_network(request, monkeypatch):
         monkeypatch.setattr(
             broll, "_get_venv_python",
             blocked("modules.broll._get_venv_python — an SDK subprocess "
-                    "(Veo / Gemini image) was about to be launched"),
+                    "(Gemini image) was about to be launched"),
             raising=False,
         )

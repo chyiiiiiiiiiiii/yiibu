@@ -680,3 +680,37 @@ def test_veo_respects_the_opt_out(monkeypatch, capsys):
 
     assert broll.generate_video_veo("prompt", "/tmp/never_written.mp4") is False
     assert "YIIBU_VEO_ENABLED=0" in capsys.readouterr().out
+
+
+class _Reply:
+    status_code = 200
+    text = ""
+
+    def __init__(self, body):
+        self._body = body
+
+    def json(self):
+        return self._body
+
+
+@pytest.mark.parametrize("steps, ok", [
+    ([{"type": "thought"},
+      {"type": "model_output",
+       "content": [{"type": "video", "mime_type": "video/mp4", "data": "bXA0"}]}], True),
+    ([{"type": "model_output", "content": [{"type": "text", "text": "no"}]}], False),
+])
+def test_ai_video_saves_the_returned_clip(monkeypatch, tmp_path, steps, ok):
+    """The clip is billed per second, so the request must state its length."""
+    import requests
+    from modules import broll
+    sent = {}
+    monkeypatch.setattr(broll, "resolve_gemini_key", lambda: "key")
+    monkeypatch.setattr(broll, "BROLL_VEO_ENABLED", True)
+    monkeypatch.setattr(requests, "post",
+                        lambda url, **kw: sent.update(kw["json"]) or _Reply({"steps": steps}))
+    out = tmp_path / "clip.mp4"
+
+    assert broll.generate_video_veo("prompt", str(out)) is ok
+    assert out.exists() is ok
+    assert sent["response_format"] == {"type": "video", "aspect_ratio": "9:16",
+                                       "duration": "8s"}

@@ -170,7 +170,7 @@ def read_frame(path, t, model=None):
             return {"error": "could not extract a frame"}
         script = os.path.join(td, "ask.py")
         model = model or os.environ.get("YIIBU_CLEARANCE_MODEL",
-                                        "gemini-2.5-flash")
+                                        "gemini-3.8-flash")
         with open(script, "w") as f:
             f.write(
                 "import json,sys\n"

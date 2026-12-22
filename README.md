@@ -125,7 +125,7 @@ python3 postprod.py MY_TAKE.mov [--script script.json]
   captions on the punchlines
 - **B-roll, keyword-aligned**: matched to what you actually say, with a
   per-type fallback chain: website screenshot → stock video/photo
-  (Pexels/Pixabay) → Veo generation → Gemini image → GPT image → skip cleanly
+  (Pexels/Pixabay) → AI video (Gemini Omni) → Gemini image → GPT image → skip cleanly
 - **music bed** with speech ducking; circular-PiP or split layouts; optional
   closing CTA overlay
 
@@ -149,7 +149,7 @@ No other skill is required; B-roll generation is built in.
 | music you are licensed to use, dropped into `bgm-library/` ([how](skills/yiibu/bgm-library/README.md)) | music bed with ducking, the stand-in ladder |
 | `faster-whisper` venv ([SETUP.md](skills/yiibu/SETUP.md)) | word-timed captions |
 | Pexels / Pixabay keys (free) | stock-footage B-roll |
-| Gemini API key | Veo B-roll generation, Gemini image fallback, LLM caption segmentation, bilingual line, emphasis captions |
+| Gemini API key | AI-video B-roll generation, Gemini image fallback, LLM caption segmentation, bilingual line, emphasis captions |
 | Playwright + Chrome | website-screenshot B-roll for product mentions |
 
 The demo GIFs above were made with the full stack; the full table is exactly
