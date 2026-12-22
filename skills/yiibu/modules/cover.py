@@ -227,6 +227,9 @@ def build(src_image, title, subtitle, out_path,
     build script that lowers it to clear the food can, and on 2026-10-04 one
     did — the subtitle ended at 95% and the user had it moved up.
     """
+    # Before anything is measured: the type is sized against the house face.
+    from title import ensure_fonts
+    ensure_fonts()
     src = Image.open(src_image)
     sw, sh = src.size
     if sw > sh and not allow_landscape:

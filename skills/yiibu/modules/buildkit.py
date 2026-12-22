@@ -375,7 +375,8 @@ def spotlight_caption(start, end, text, english=None, work_dir=None, cy=None):
     from PIL import ImageFont
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from gates import house
-    from title import _find_font, libass_em, spotlight_font
+    from title import _find_font, ensure_fonts, libass_em, spotlight_font
+    ensure_fonts()                       # sized against the house face, so it must be there
     spec = house(work_dir)
     cap = spec["captions"]
     sp, kw = cap["spotlight"], cap["keyword"]

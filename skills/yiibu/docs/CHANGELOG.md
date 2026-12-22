@@ -5,6 +5,19 @@ Full technical + techniques reference: [audio-boundary-fades.md](./audio-boundar
 
 ---
 
+## 2026-12-22 · 封面和重點字幕先裝字型再量大小；CI 恢復綠燈
+
+起因：CI 的每一次執行都是紅的（往回查到 12/7），`doctor.py` 在全新安裝的電腦上也回報「not ready — fix: shipping gates」。不是測試挑剔：`cover.build` 和 `spotlight_caption` 的字級是照招牌字型算的，但只有燒字幕時才會安裝那個字型。封面通常先做，就拿系統字型去量，封面標題算出來低於自己的下限，直接報錯。
+
+- 兩個入口都先呼叫 `ensure_fonts()`。
+- CI 的 Python 3.9 固定在 `ubuntu-24.04`：`ubuntu-latest` 換成 26.04 之後沒有 3.9 可裝。
+- 外掛驗證的測試改成只擋沒看過的警告；根目錄的 CLAUDE.md 和缺圖示是已知的。
+- AI 影片的測試在沒有 `requests` 的環境跳過，跟其他素材測試一樣。
+
+測試：`test_font_resolution.py` 新增兩項，修正前會失敗。在空的 HOME、只裝 Pillow／numpy／pytest 的 Python 3.9 和 3.12 各跑一次全過。
+
+---
+
 ## 2026-12-22 · 換成目前的 Gemini／OpenAI 模型，AI 影片改走 Gemini Omni
 
 起因：`veo-3.1-fast-generate-preview` 已經下架（models API 回 404），B-roll 階梯的第一階每次都失敗、直接掉到素材庫；`gemini-2.5-flash` 也在 2026-12-01 停止服務，請求被轉給 `gemini-3.5-flash-lite`。

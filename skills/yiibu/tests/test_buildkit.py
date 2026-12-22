@@ -24,6 +24,7 @@ def test_spotlight_size_is_derived_from_the_phrase_not_chosen():
     spec = __import__("gates").house()
     sp = spec["captions"]["spotlight"]
     speech = spec["captions"]["styles"][sp["base_style"]]["size"]
+    title.ensure_fonts()                 # as spotlight_caption does before it measures
     base = speech / title.libass_em(title._find_font())
 
     def scale(text):

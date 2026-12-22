@@ -16,6 +16,7 @@ folder-of-clips path a new user runs first, unprovisioned. So the rule under
 test is not "the font resolves" but "provisioning happens on the path that
 burns captions", which is a wiring fact a test can hold and a gate cannot.
 """
+import contextlib
 import os
 import pathlib
 import subprocess
@@ -62,6 +63,31 @@ def test_burning_captions_provisions_the_house_font_first(monkeypatch, tmp_path)
     assert calls == ["ensure", "ffmpeg"], (
         "the font must be provisioned BEFORE ffmpeg runs, not after and not "
         f"at all — got {calls}")
+
+
+@pytest.mark.parametrize("entry", ["cover", "spotlight"])
+def test_measuring_type_provisions_the_house_font_first(monkeypatch, tmp_path, entry):
+    """Covers and Spotlight captions are SIZED against the house face, and both
+    are usually built before the first caption burn. On a machine that had never
+    burned one they were measured against a system font: the cover came out under
+    its own minimum and raised, and doctor.py told a fresh clone it was not ready."""
+    calls = []
+    real_find = title._find_font
+    monkeypatch.setattr(title, "ensure_fonts", lambda: calls.append("ensure"))
+    monkeypatch.setattr(title, "_find_font",
+                        lambda: (calls.append("find"), real_find())[1])
+    if entry == "cover":
+        import cover
+        from PIL import Image
+        src = tmp_path / "src.jpg"
+        Image.new("RGB", (1080, 1920), (60, 70, 90)).save(src)
+        # ensure_fonts is stubbed, so without the font the size may be refused.
+        with contextlib.suppress(ValueError):
+            cover.build(str(src), "跑快的技巧", "五公里破個人紀錄",
+                        str(tmp_path / "cover.jpg"), subject_box=False)
+    else:
+        bk.spotlight_caption(3, 5, "差很大")
+    assert calls[0] == "ensure" and "find" in calls, calls
 
 
 def test_ensure_fonts_installs_the_bundled_file_and_is_idempotent(monkeypatch,

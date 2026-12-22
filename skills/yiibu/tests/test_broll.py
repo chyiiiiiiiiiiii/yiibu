@@ -693,6 +693,7 @@ class _Reply:
         return self._body
 
 
+@needs_requests
 @pytest.mark.parametrize("steps, ok", [
     ([{"type": "thought"},
       {"type": "model_output",
