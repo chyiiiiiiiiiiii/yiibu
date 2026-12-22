@@ -817,20 +817,22 @@ def _veo_unavailable_reason() -> str:
     if not BROLL_VEO_ENABLED:
         return "YIIBU_VEO_ENABLED=0"
     if not resolve_gemini_key():
-        return ("no Gemini API key — Veo is paid and needs your own key "
+        return ("no Gemini API key — AI video is paid and needs your own key "
                 "(YIIBU_GEMINI_KEY, or GEMINI_API_KEY in ~/.zshrc)")
     return ""
 
 
-def generate_video_veo(prompt: str, output_path: str, duration: int = 5) -> bool:
-    """Generate a short video using Google Veo 3 via the .venv Python SDK.
+def generate_video_veo(prompt: str, output_path: str, duration: int = 8) -> bool:
+    """Generate a short video with Gemini Omni (model: BROLL_VEO_MODEL).
+
+    Google shut Veo down in 2026; the VEO names stay so existing settings work.
 
     THE FIRST AND ONLY PAID RUNG of the B-roll ladder. Generated video is matched
     to the segment's actual content, where stock is at best thematically close,
     so it is tried before the free sources on purpose — but it costs money per
     call and requires the user's own key. Everything below it is free.
 
-    Runs as a subprocess using the skill's .venv (which has google-genai).
+    `duration` is billed per second and must be 3 to 15.
     Returns True if video was successfully generated and saved; False skips to
     the next rung, which is the normal outcome when no key is configured.
     """
@@ -839,129 +841,42 @@ def generate_video_veo(prompt: str, output_path: str, duration: int = 5) -> bool
     if reason:
         # Once per run, not once per segment.
         if not _VEO_SKIP_ANNOUNCED:
-            print(f"  Veo video generation skipped ({reason}) — "
+            print(f"  AI video generation skipped ({reason}) — "
                   f"falling back to free stock and image sources")
             _VEO_SKIP_ANNOUNCED = True
         return False
 
-    venv_python = _get_venv_python()
-
-    # Write script to temp file to avoid shell escaping issues
-    import tempfile
-    script_file = tempfile.NamedTemporaryFile(
-        mode='w', suffix='.py', delete=False, dir=os.path.dirname(output_path)
-    )
-    script_file.write(f'''import time, sys, json, os, requests
-from google import genai
-from google.genai import types
-
-prompt_text = json.loads({json.dumps(json.dumps(prompt + ". 9:16 portrait format, clean tech style."))})
-output_path = json.loads({json.dumps(json.dumps(output_path))})
-
-client = genai.Client()
-operation = client.models.generate_videos(
-    model={json.dumps(BROLL_VEO_MODEL)},
-    source=types.GenerateVideosSource(prompt=prompt_text),
-    config=types.GenerateVideosConfig(
-        aspect_ratio="9:16",
-        number_of_videos=1,
-        person_generation="allow_all",
-    ),
-)
-
-for _ in range(36):
-    if operation.done:
-        break
-    time.sleep(5)
-    operation = client.operations.get(operation)
-
-if not operation.done:
-    print("TIMEOUT", file=sys.stderr)
-    sys.exit(1)
-
-if not operation.result or not operation.result.generated_videos:
-    print("NO_RESULT", file=sys.stderr)
-    sys.exit(1)
-
-video = operation.result.generated_videos[0]
-if video.video and video.video.uri:
-    download_url = video.video.uri
-    downloaded = False
-
-    # Try 1: ADC bearer token (same auth as Gemini image SDK)
     try:
-        import google.auth
-        from google.auth.transport.requests import Request as AuthRequest
-        creds, _ = google.auth.default()
-        creds.refresh(AuthRequest())
-        headers = {{"Authorization": f"Bearer {{creds.token}}"}}
-        resp = requests.get(download_url, headers=headers, timeout=60)
-        if resp.status_code == 200:
-            with open(output_path, "wb") as f:
-                f.write(resp.content)
-            print("OK")
-            downloaded = True
-        else:
-            print(f"ADC_DOWNLOAD_{{resp.status_code}}, trying API key...", file=sys.stderr)
-    except Exception as e:
-        print(f"ADC_FAILED:{{e}}, trying API key...", file=sys.stderr)
-
-    # Try 2: API key in URL (fallback)
-    if not downloaded:
-        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY", "")
-        if not api_key:
-            try:
-                api_key = client._api_client._api_key or ""
-            except Exception:
-                api_key = ""
-        if api_key and "key=" not in download_url:
-            sep = "&" if "?" in download_url else "?"
-            download_url = f"{{download_url}}{{sep}}key={{api_key}}"
-        resp = requests.get(download_url, timeout=60)
-        if resp.status_code == 200:
-            with open(output_path, "wb") as f:
-                f.write(resp.content)
-            print("OK")
-        else:
-            print(f"DOWNLOAD_FAILED:{{resp.status_code}}", file=sys.stderr)
-            sys.exit(1)
-elif video.video and video.video.video_bytes:
-    with open(output_path, "wb") as f:
-        f.write(video.video.video_bytes)
-    print("OK")
-else:
-    print("NO_VIDEO", file=sys.stderr)
-    sys.exit(1)
-''')
-    script_path = script_file.name
-    script_file.close()
-
-    try:
-        # Pass the key EXPLICITLY. resolve_gemini_key() also reads ~/.zshrc, which
-        # a child interpreter never sees on its own — so a headless or launchd run
-        # would authenticate as nobody and fail on every segment while the user
-        # believes the key is configured.
-        veo_env = {**os.environ, "GEMINI_API_KEY": resolve_gemini_key()}
-        result = subprocess.run(
-            [venv_python, script_path],
-            capture_output=True, text=True, timeout=200, env=veo_env,
+        import base64
+        import requests
+        resp = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/interactions",
+            headers={"x-goog-api-key": resolve_gemini_key(),
+                     "Content-Type": "application/json"},
+            json={"model": BROLL_VEO_MODEL,
+                  "input": prompt + ". 9:16 portrait format, clean tech style.",
+                  "response_format": {"type": "video", "aspect_ratio": "9:16",
+                                      "duration": f"{duration}s"}},
+            timeout=300,
         )
-        if result.returncode == 0 and os.path.exists(output_path):
-            size_mb = os.path.getsize(output_path) / (1024 * 1024)
-            print(f"  Generated video via Veo 3: {output_path} ({size_mb:.1f} MB)")
-            return True
-        else:
-            stderr = result.stderr.strip()
-            print(f"  Veo 3 generation failed: {stderr[-200:] if stderr else 'unknown error'}")
-    except subprocess.TimeoutExpired:
-        print(f"  Veo 3 generation timed out (>200s)")
-    except Exception as e:
-        print(f"  Veo 3 generation error: {e}")
-    finally:
-        if os.path.exists(script_path):
-            os.unlink(script_path)
-
-    return False
+        if resp.status_code != 200:
+            print(f"  AI video generation failed: HTTP {resp.status_code}: "
+                  f"{resp.text[:200]}")
+            return False
+        b64 = next((c["data"] for step in resp.json().get("steps", [])
+                    for c in step.get("content") or []
+                    if c.get("type") == "video" and c.get("data")), None)
+        if not b64:
+            print("  AI video generation failed: no video in the response")
+            return False
+        with open(output_path, "wb") as f:
+            f.write(base64.b64decode(b64))
+        size_mb = os.path.getsize(output_path) / (1024 * 1024)
+        print(f"  Generated video via {BROLL_VEO_MODEL}: {output_path} ({size_mb:.1f} MB)")
+        return True
+    except Exception as e:                                     # noqa: BLE001
+        print(f"  AI video generation error: {e}")
+        return False
 
 
 def generate_image(prompt: str, output_path: str) -> bool:
@@ -1421,7 +1336,7 @@ def _collect_single_segment(i: int, seg: Dict, broll_dir: str) -> Dict:
                 os.remove(asset_path)
                 acquired = False
 
-    # Veo 3 FIRST — PAID, and deliberately ahead of the free rungs: generated
+    # AI video FIRST — PAID, and deliberately ahead of the free rungs: generated
     # video is matched to this segment's content where stock is only
     # thematically close. Skips itself cleanly when no key is configured.
     if not acquired:
@@ -1439,8 +1354,8 @@ def _collect_single_segment(i: int, seg: Dict, broll_dir: str) -> Dict:
             f"9:16 portrait format. No text, no words, no Chinese characters, no UI overlays, visual imagery only."
         )
         asset_path = os.path.join(broll_dir, f"broll_{i:02d}_veo.mp4")
-        print(f"  [{i}] Generating video via Veo 3: {veo_prompt[:80]}")
-        if generate_video_veo(veo_prompt, asset_path, duration=5):
+        print(f"  [{i}] Generating video via {BROLL_VEO_MODEL}: {veo_prompt[:80]}")
+        if generate_video_veo(veo_prompt, asset_path):
             seg["asset_path"] = asset_path
             seg["asset_type"] = "video"
             acquired = True

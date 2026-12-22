@@ -139,6 +139,26 @@ def test_the_agents_the_docs_promise_are_the_agents_that_exist():
 
 # ── the CLI's own opinion, when it is available ─────────────────────────
 
+# CLAUDE.md at the root is for people working on this repo, not plugin context,
+# and the icon only matters for a plugin-directory listing.
+ACCEPTED_WARNINGS = ("CLAUDE.md at the plugin root", "ICON_MISSING")
+
+
+def _warnings(out):
+    """The "❯" lines under each "⚠ Found N ... warning" heading."""
+    found, inside = [], False
+    for line in out.splitlines():
+        text = line.strip()
+        if text.startswith("⚠"):
+            inside = True
+        elif text.startswith("❯"):
+            if inside:
+                found.append(text)
+        elif text and not line.startswith(" "):
+            inside = False
+    return found
+
+
 def test_the_cli_validates_the_plugin():
     """Schema drift in Claude Code shows up here first. Skipped where the CLI
     is absent, which includes the Linux CI leg."""
@@ -147,5 +167,6 @@ def test_the_cli_validates_the_plugin():
     r = subprocess.run(["claude", "plugin", "validate", str(REPO)],
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, f"claude plugin validate failed:\n{r.stdout}{r.stderr}"
-    assert "warning" not in (r.stdout + r.stderr).lower(), (
-        f"validate passed with warnings:\n{r.stdout}{r.stderr}")
+    unexpected = [w for w in _warnings(r.stdout + r.stderr)
+                  if not any(known in w for known in ACCEPTED_WARNINGS)]
+    assert not unexpected, f"validate passed with new warnings: {unexpected}"

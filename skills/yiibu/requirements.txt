@@ -17,5 +17,5 @@ auto-editor
 #   .venv/bin/pip install faster-whisper opencc google-genai auto-editor requests
 # faster-whisper  -> word-timed speech captions (~3 GB model on first run)
 # opencc          -> Simplified->Traditional conversion of ASR output
-# google-genai    -> Veo B-roll, Gemini image fallback, LLM caption steps
+# google-genai    -> Gemini image fallback, LLM caption steps
 # mediapipe       -> cutout layouts (person segmentation); optional even in venv

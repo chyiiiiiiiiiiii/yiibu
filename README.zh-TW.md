@@ -107,7 +107,7 @@ python3 postprod.py MY_TAKE.mov [--script script.json]
 
 - **拍手消錯**：講壞就拍一下手，拍手前的那段自動移除，然後修剪靜音
 - **卡拉 OK 字幕**：逐字時間戳 ASR → LLM 斷句的 ASS 字幕，金色關鍵字、避開臉部的定位、可選英文行、重點句自動放大成 IG 風格大字
-- **B-roll 關鍵字對齊**：跟著你實際說的內容配畫面，依類型走 fallback chain：網站截圖 → 素材影片/照片（Pexels/Pixabay）→ Veo 生成 → Gemini 圖 → GPT 圖 → 乾淨跳過
+- **B-roll 關鍵字對齊**：跟著你實際說的內容配畫面，依類型走 fallback chain：網站截圖 → 素材影片/照片（Pexels/Pixabay）→ AI 影片（Gemini Omni）→ Gemini 圖 → GPT 圖 → 乾淨跳過
 - **音樂床** 自動閃避人聲；圓形 PiP 或分割版面；可選片尾 CTA 疊圖
 
 **[看它能放到畫面上的東西 →](skills/yiibu/docs/CAPABILITIES.zh-TW.md)**　每一種效果都有圖，以及觸發它的那句話。
@@ -126,7 +126,7 @@ python3 postprod.py MY_TAKE.mov [--script script.json]
 | 你有授權的音樂，丟進 `bgm-library/`（[怎麼做](skills/yiibu/bgm-library/README.md)） | 音樂床＋閃避、stand-in 階梯 |
 | `faster-whisper` venv（見 [SETUP.zh-TW.md](skills/yiibu/SETUP.zh-TW.md)） | 逐字時間戳的卡拉 OK 字幕 |
 | Pexels / Pixabay key（免費） | 素材庫 B-roll |
-| Gemini API key | Veo B-roll 生成、Gemini 圖片備援、LLM 字幕斷句、英文行、重點大字 |
+| Gemini API key | AI 影片 B-roll 生成、Gemini 圖片備援、LLM 字幕斷句、英文行、重點大字 |
 | Playwright + Chrome | 提到產品時的網站截圖 B-roll |
 
 上面的 demo GIF 全部是滿配產出的；把這張表拉滿，正是口播 demo 的實際配置。

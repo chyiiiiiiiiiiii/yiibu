@@ -35,7 +35,7 @@ ASR 跑在這個 skill 自己的 venv 裡，重量級依賴永遠不會碰到你
 金鑰檔是一行、純鑰匙、不加引號、不加 `KEY=` 前綴，放在 skill 根目錄。你 clone 到哪就是哪：程式是相對自己的位置找檔案，不是找固定安裝路徑。檔名與環境變數的完整對照見 [SETUP.md Tier 2](SETUP.md#tier-2--api-keys-each-key-unlocks-one-feature-none-required)。
 
 - Pexels / Pixabay（免費）→ 素材庫 B-roll
-- Gemini → Veo 生成 B-roll、圖片備援、LLM 字幕斷句、雙語行、強調字幕
+- Gemini → AI 影片（Gemini Omni）生成 B-roll、圖片備援、LLM 字幕斷句、雙語行、強調字幕
 - OpenAI → 生圖階梯的最後一階
 - Gemini CLI → 五個呼叫點：找產品官網、截圖內容驗證、生成素材的視覺審查、從逐字稿規劃 B-roll、從逐字稿選音樂情緒。這五個沒裝也都有各自的退路
 
@@ -71,7 +71,7 @@ plugin 根目錄的 `agents/` 裡有四份 sub-agent 定義：`footage-scout`、
 
 B-roll 依素材類型有不同階梯，每一階只需要一樣東西，缺了就往下掉，最後一階是跳過、留在自拍畫面。完整階梯見 [SETUP.md — fallback chains](SETUP.md#the-two-fallback-chains-nothing-here-can-stall-a-build)。
 
-付費那一階（Veo）我故意排在最前面。生成的影片是針對這一段實際在講什麼去配的，素材庫再好也只是主題上接近。Veo 以下全部免費，沒有 Gemini 金鑰時它會自己跳過、整趟只講一次，然後從免費階繼續。沒有付費金鑰跑出來的結果是正常的，我自己大部分時候也是這樣跑。
+付費那一階（AI 影片，Gemini Omni）我故意排在最前面。生成的影片是針對這一段實際在講什麼去配的，素材庫再好也只是主題上接近。它以下全部免費，沒有 Gemini 金鑰時它會自己跳過、整趟只講一次，然後從免費階繼續。沒有付費金鑰跑出來的結果是正常的，我自己大部分時候也是這樣跑。
 
 音樂那條由 `resolve_music.py` 負責，保證會終止，並回報是哪一階答應的：明確路徑 → 專案目錄的 `music/` 投放槽 → `bgm-library/` 的檔名比對 → 情緒相符的替身。走到替身這一階時，交付檔會被改名成 `-standin-<情緒>`，絕不會冒充成你指名的那首歌。口播管線在階梯底下還多一階：連情緒都配不到時，直接用 FFmpeg 合成一段環境 pad。
 
